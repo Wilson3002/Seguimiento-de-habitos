@@ -20,7 +20,7 @@
     <h2>{{ month_name }} {{ month.year }}</h2>
     <a class="calendar-month-button" href="{{ url_for('calendar.index', month=next_month) }}" aria-label="Mes siguiente">›</a>
   </div>
-  <div class="calendar-grid calendar-weekdays">{% for weekday in weekdays %}<div>{{ weekday }}</div>{% endfor %}</div>
+  <div class="calendar-grid calendar-weekdays">{% for weekday in weekdays %}<div aria-label="{{ weekday }}"><span class="weekday-full">{{ weekday }}</span><span class="weekday-short">{{ {'Lunes':'Lun','Martes':'Mar','Miércoles':'Mié','Jueves':'Jue','Viernes':'Vie','Sábado':'Sáb','Domingo':'Dom'}.get(weekday, weekday) }}</span></div>{% endfor %}</div>
   <div class="calendar-weeks">
   {% for week in weeks %}<div class="calendar-grid calendar-week">
       {% for cell in week %}

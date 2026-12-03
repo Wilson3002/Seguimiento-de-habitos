@@ -51,6 +51,16 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
+  const mobileNav = document.getElementById("mobileNav");
+  if (mobileNav && typeof bootstrap !== "undefined") {
+    mobileNav.querySelectorAll(".side-link").forEach((link) => {
+      link.addEventListener("click", () => {
+        const menu = bootstrap.Offcanvas.getInstance(mobileNav);
+        if (menu) menu.hide();
+      });
+    });
+  }
+
   const goalType = document.getElementById("goal_type");
   const customUnitGroup = document.getElementById("custom-unit-group");
   const customUnit = document.getElementById("custom_unit");
