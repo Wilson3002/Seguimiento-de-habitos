@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Mis hábitos{% endblock %}
+{% block content %}
+<header class="page-heading d-flex flex-wrap justify-content-between align-items-end gap-3">
+  <div><p class="eyebrow">TU RUTINA</p><h1>Mis hábitos</h1><p class="page-subtitle">Administra tus objetivos y registra el progreso diario.</p></div>
+  <div class="d-flex gap-2"><button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#suggestedModal">Hábitos sugeridos</button><a class="btn btn-primary" href="{{ url_for('habits.create') }}">＋ Crear hábito</a></div>
+</header>
+{% if habits %}{% with shown_habits = habits %}{% include 'partials/habit_cards.html' %}{% endwith %}
+{% else %}<div class="empty-card"><div class="empty-icon">✦</div><h3>No se encontraron hábitos registrados</h3><p>Agrega hábitos sugeridos o crea un objetivo personalizado.</p><div class="d-flex justify-content-center gap-2"><button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#suggestedModal">Elegir hábitos iniciales</button><a class="btn btn-primary" href="{{ url_for('habits.create') }}">Crear hábito</a></div></div>{% endif %}
+
+<div class="modal fade" id="suggestedModal" tabindex="-1" aria-labelledby="suggestedTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+    <form method="post" action="{{ url_for('habits.suggested') }}">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+      <div class="modal-header"><div><h2 class="modal-title fs-5" id="suggestedTitle">Hábitos sugeridos</h2><p class="text-secondary small mb-0">Selecciona una o varias opciones.</p></div><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button></div>
+      <div class="modal-body suggested-list">
+        {% for key, name, goal_type, target, unit in suggested %}
+        <label class="suggested-option"><input class="form-check-input" type="checkbox" name="habit_key" value="{{ key }}"><span><strong>{{ name }}</strong><small>{{ '%g'|format(target)|numero_es }} {{ unit or goal_labels[goal_type]|lower }}</small></span></label>
+        {% endfor %}
+      </div>
+      <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button><button type="submit" class="btn btn-primary">Agregar seleccionados</button></div>
+    </form>
+  </div></div>
+</div>
+{% endblock %}

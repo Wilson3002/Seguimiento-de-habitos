@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es" data-theme="{{ current_theme }}" data-bs-theme="{{ 'dark' if current_theme == 'dark' else 'light' }}" data-application-date="{{ application_date }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10233f">
+  <title>{% block title %}HabitTrack{% endblock %} · HabitTrack</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/estilos.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/temas.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body class="{% if current_username %}app-body{% else %}auth-body{% endif %}">
+{% if current_username %}
+  <aside class="sidebar d-none d-lg-flex flex-column">
+    <a class="brand" href="{{ url_for('web.dashboard') }}"><span class="brand-mark">H</span><span>HabitTrack<small>SEGUIMIENTO DE HÁBITOS</small></span></a>
+    {% include 'partials/nav_links.html' %}
+    <div class="sidebar-user mt-auto">
+      <div class="user-avatar">{{ current_username[:1]|upper }}</div>
+      <div class="user-copy"><strong>{{ current_username }}</strong><span>Cuenta personal</span></div>
+      <form method="post" action="{{ url_for('auth.logout') }}" class="ms-auto">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+        <button class="icon-button" type="submit" aria-label="Cerrar sesión" title="Cerrar sesión">↪</button>
+      </form>
+    </div>
+  </aside>
+  <div class="offcanvas offcanvas-start mobile-sidebar" tabindex="-1" id="mobileNav" aria-labelledby="mobileNavLabel">
+    <div class="offcanvas-header"><a class="brand" id="mobileNavLabel" href="{{ url_for('web.dashboard') }}"><span class="brand-mark">H</span><span>HabitTrack</span></a><button class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Cerrar"></button></div>
+    <div class="offcanvas-body d-flex flex-column">
+      {% include 'partials/nav_links.html' %}
+      <div class="sidebar-user mt-auto"><div class="user-avatar">{{ current_username[:1]|upper }}</div><div class="user-copy"><strong>{{ current_username }}</strong><span>Cuenta personal</span></div>
+        <form method="post" action="{{ url_for('auth.logout') }}" class="ms-auto"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}"><button class="icon-button" type="submit" aria-label="Cerrar sesión">↪</button></form>
+      </div>
+    </div>
+  </div>
+  <div class="main-shell">
+    <header class="mobile-topbar d-lg-none">
+      <button class="menu-button" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileNav" aria-controls="mobileNav" aria-label="Abrir navegación">☰</button>
+      <a class="mobile-brand" href="{{ url_for('web.dashboard') }}">HabitTrack</a>
+      <span class="mobile-user">{{ current_username }}</span>
+    </header>
+    <main class="main-content">
+      <div class="container-fluid content-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}<div class="flash-stack">{% for category, message in messages %}<div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">{{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button></div>{% endfor %}</div>{% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+      </div>
+    </main>
+  </div>
+{% else %}
+  <main class="auth-shell">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}<div class="auth-flashes">{% for category, message in messages %}<div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">{{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button></div>{% endfor %}</div>{% endif %}
+    {% endwith %}
+    {% block auth_content %}{% endblock %}
+  </main>
+{% endif %}
+<div class="modal fade" id="confirmationModal" tabindex="-1" aria-labelledby="confirmationTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+    <div class="modal-header"><h2 class="modal-title fs-5" id="confirmationTitle">Confirmar acción</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button></div>
+    <div class="modal-body" id="confirmationMessage"></div>
+    <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button><button type="button" class="btn btn-danger" id="confirmationAccept">Confirmar</button></div>
+  </div></div>
+</div>
+<script src="{{ url_for('static', filename='vendor/bootstrap.bundle.min.js') }}"></script>
+<script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

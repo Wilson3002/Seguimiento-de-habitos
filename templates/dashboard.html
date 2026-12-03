@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Inicio{% endblock %}
+{% block content %}
+<header class="page-heading d-flex flex-wrap justify-content-between align-items-end gap-3">
+  <div><p class="eyebrow">Resumen de actividades · {{ today|dia_es|capitalize }}, {{ today|fecha_es }}</p><h1>Bienvenido, {{ current_username }}</h1><p class="page-subtitle">Cada avance cuenta. Sigue construyendo tu rutina.</p></div>
+  <a class="btn btn-primary" href="{{ url_for('habits.create') }}">＋ Crear hábito</a>
+</header>
+<section class="metric-grid" aria-label="Resumen diario">
+  <article class="metric-card"><div class="metric-icon icon-blue">◉</div><p>Total de hábitos</p><strong>{{ total }}</strong><small>En tu rutina</small></article>
+  <article class="metric-card"><div class="metric-icon icon-green">✓</div><p>Hábitos completados</p><strong>{{ completed }}</strong><small>Objetivo cumplido</small></article>
+  <article class="metric-card"><div class="metric-icon icon-slate">◷</div><p>Hábitos pendientes</p><strong>{{ pending }}</strong><small>Por completar hoy</small></article>
+  <article class="metric-card"><div class="metric-icon icon-violet">％</div><p>Porcentaje de cumplimiento</p><strong>{{ percent }}%</strong><small>Progreso diario</small></article>
+  <article class="metric-card"><div class="metric-icon icon-amber">🔥</div><p>Racha actual</p><strong>{{ current_streak }} <small>{{ 'día' if current_streak == 1 else 'días' }}</small></strong><small>Tu mejor racha activa</small></article>
+</section>
+<section class="section-heading"><div><h2>Tus hábitos de hoy</h2><p>Progreso diario: registra un avance y el acumulado se actualizará automáticamente.</p></div><a class="text-link" href="{{ url_for('habits.index') }}">Ver todos <span>→</span></a></section>
+{% if habits %}{% with shown_habits = habits[:4] %}{% include 'partials/habit_cards.html' %}{% endwith %}
+  {% if habits|length > 4 %}<div class="text-end mt-3"><a class="btn btn-outline-primary" href="{{ url_for('habits.index') }}">Ver todos mis hábitos</a></div>{% endif %}
+{% else %}
+<div class="empty-card"><div class="empty-icon">✦</div><h3>Comienza con un hábito</h3><p>No se encontraron hábitos registrados. Crea uno o elige una sugerencia.</p><a class="btn btn-primary" href="{{ url_for('habits.index') }}">Ver mis hábitos</a></div>
+{% endif %}
+{% endblock %}

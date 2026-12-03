@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}Configuración{% endblock %}
+{% block content %}
+<header class="page-heading">
+  <p class="eyebrow">PREFERENCIAS</p>
+  <h1>Configuración de apariencia</h1>
+  <p class="page-subtitle">Elige cómo quieres ver HabitTrack. Tu elección se guardará en tu cuenta.</p>
+</header>
+<section class="appearance-options" aria-label="Seleccionar tema">
+  <form method="post" action="{{ url_for('settings.appearance') }}">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="theme" value="light">
+    <button class="appearance-option {{ 'selected' if theme == 'light' else '' }}" type="submit" data-theme-preview="light" aria-pressed="{{ 'true' if theme == 'light' else 'false' }}">
+      <span class="appearance-icon" aria-hidden="true">☀</span>
+      <span class="appearance-copy"><strong>Modo claro</strong><small>Fondo luminoso y tarjetas blancas</small></span>
+      <span class="appearance-check" aria-hidden="true">{{ '✓' if theme == 'light' else '' }}</span>
+    </button>
+  </form>
+  <form method="post" action="{{ url_for('settings.appearance') }}">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="theme" value="dark">
+    <button class="appearance-option {{ 'selected' if theme == 'dark' else '' }}" type="submit" data-theme-preview="dark" aria-pressed="{{ 'true' if theme == 'dark' else 'false' }}">
+      <span class="appearance-icon" aria-hidden="true">☾</span>
+      <span class="appearance-copy"><strong>Modo oscuro</strong><small>Superficies oscuras y contraste suave</small></span>
+      <span class="appearance-check" aria-hidden="true">{{ '✓' if theme == 'dark' else '' }}</span>
+    </button>
+  </form>
+</section>
+{% if development_mode %}
+<section class="date-simulator-card">
+  <header class="date-simulator-heading"><div><p class="eyebrow">HERRAMIENTA DE DESARROLLO</p><h2>Simulador de fechas</h2><p class="page-subtitle">Prueba el cambio de día sin alterar el reloj de Windows ni los registros de SQLite.</p></div><span class="simulation-badge {{ 'simulation-active' if simulation_enabled else '' }}">{{ 'Activa' if simulation_enabled else 'Inactiva' }}</span></header>
+  <div class="simulation-readouts">
+    <div><span>Fecha y hora real</span><strong>{{ real_now.strftime('%d/%m/%Y %H:%M') }}</strong></div>
+    <div><span>Fecha y hora de la aplicación</span><strong>{{ simulated_now.strftime('%d/%m/%Y %H:%M') }}</strong></div>
+    <div><span>Desplazamiento</span><strong>{{ simulation_days if simulation_enabled else 0 }} días</strong></div>
+  </div>
+  <form class="simulation-set-form" method="post" action="{{ url_for('settings.simulate_date') }}">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="set">
+    <label class="form-label" for="simulation-days">Adelantar o retroceder días</label>
+    <div class="input-group"><input class="form-control" id="simulation-days" name="days" type="number" min="-36500" max="36500" step="1" value="{{ simulation_days if simulation_enabled else 1 }}" required><button class="btn btn-primary" type="submit">Aplicar desplazamiento</button></div>
+  </form>
+  <div class="simulation-actions">
+    {% for action, label in [('yesterday', 'Ayer'), ('tomorrow', 'Adelantar 1 día'), ('week', 'Adelantar 7 días')] %}<form method="post" action="{{ url_for('settings.simulate_date') }}"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="{{ action }}"><button class="btn btn-outline-secondary" type="submit">{{ label }}</button></form>{% endfor %}
+    {% if not simulation_enabled %}<form method="post" action="{{ url_for('settings.simulate_date') }}"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="enable"><button class="btn btn-outline-primary" type="submit">Activar simulación</button></form>{% endif %}
+    <form method="post" action="{{ url_for('settings.simulate_date') }}"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="real"><button class="btn btn-light" type="submit">Volver a la fecha real</button></form>
+  </div>
+  <p class="simulation-note">El simulador solo está disponible en desarrollo. La fecha elegida se aplica a Dashboard, calendario, historial, estadísticas y rachas.</p>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block title %}Historial{% endblock %}
+{% block content %}
+<header class="page-heading"><p class="eyebrow">TUS REGISTROS</p><h1>Historial de seguimiento</h1><p class="page-subtitle">Consulta el progreso que has guardado en días anteriores.</p></header>
+{% if rows %}<section class="table-card"><div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Fecha</th><th>Hábito</th><th>Objetivo</th><th>Progreso alcanzado</th><th>Porcentaje</th><th>Estado</th></tr></thead><tbody>
+  {% for row in rows %}{% set pct = (row['value'] / row['target_snapshot'] * 100) if row['target_snapshot'] else 0 %}{% set partial = row['value'] > 0 and pct < 100 %}<tr><td>{{ row['date']|fecha_es }}</td><td class="fw-semibold">{{ row['name_snapshot'] }}</td><td>{{ '%g'|format(row['target_snapshot'])|numero_es }} {{ row['unit_snapshot'] or goal_labels.get(row['goal_type_snapshot'], 'PERSONALIZADO')|lower }}</td><td>{{ '%g'|format(row['value'])|numero_es }}</td><td>{{ '%.0f'|format(pct) }}%</td><td><span class="status-pill {{ 'status-done' if pct >= 100 else 'status-partial' if partial else 'status-pending' }}">{{ 'Completado' if pct >= 100 else 'Parcial' if partial else 'Pendiente' }}</span></td></tr>{% endfor %}
+</tbody></table></div></section>{% else %}<div class="empty-card"><div class="empty-icon">◷</div><h3>Aún no hay registros</h3><p>Los avances que registres aparecerán aquí.</p><a class="btn btn-primary" href="{{ url_for('habits.index') }}">Ir a mis hábitos</a></div>{% endif %}
+{% endblock %}

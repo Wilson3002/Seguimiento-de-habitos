@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Iniciar sesión{% endblock %}
+{% block auth_content %}
+<section class="auth-card">
+  <a class="auth-brand" href="{{ url_for('auth.login') }}"><span class="brand-mark">H</span><span>HabitTrack</span></a>
+  <p class="auth-kicker">TU RUTINA, CON INTENCIÓN</p>
+  <h1>Qué bueno tenerte de vuelta</h1>
+  <p class="auth-subtitle">Inicia sesión para continuar con tus hábitos.</p>
+  <form method="post" action="{{ url_for('auth.login') }}" class="auth-form">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+    <label class="form-label" for="username">Nombre de usuario</label>
+    <input class="form-control form-control-lg" id="username" name="username" autocomplete="username" maxlength="40" required autofocus>
+    <label class="form-label mt-3" for="password">Contraseña</label>
+    <input class="form-control form-control-lg" id="password" name="password" type="password" autocomplete="current-password" required>
+    <button class="btn btn-primary btn-lg w-100 mt-4" type="submit">Iniciar sesión</button>
+  </form>
+  <p class="auth-switch">¿No tienes una cuenta? <a href="{{ url_for('auth.register') }}">Crear cuenta</a></p>
+</section>
+{% endblock %}

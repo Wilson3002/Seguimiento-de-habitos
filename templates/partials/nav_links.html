@@ -1,0 +1,8 @@
+<nav class="side-nav" aria-label="Navegación principal">
+  <a class="side-link {% if request.endpoint == 'web.dashboard' %}active{% endif %}" href="{{ url_for('web.dashboard') }}"><span>⌂</span>Inicio</a>
+  <a class="side-link {% if request.endpoint and request.endpoint.startswith('habits.') %}active{% endif %}" href="{{ url_for('habits.index') }}"><span>✓</span>Mis hábitos</a>
+  <a class="side-link {% if request.endpoint and request.endpoint.startswith('calendar.') %}active{% endif %}" href="{{ url_for('calendar.index') }}"><span aria-hidden="true">▦</span>Calendario</a>
+  <a class="side-link {% if request.endpoint == 'stats.index' %}active{% endif %}" href="{{ url_for('stats.index') }}"><span>▥</span>Estadísticas</a>
+  <a class="side-link {% if request.endpoint == 'history.index' %}active{% endif %}" href="{{ url_for('history.index') }}"><span>◷</span>Historial</a>
+  <a class="side-link {% if request.endpoint and request.endpoint.startswith('settings.') %}active{% endif %}" href="{{ url_for('settings.index') }}"><span aria-hidden="true">⚙</span>Configuración</a>
+</nav>

@@ -1,0 +1,30 @@
+<div class="habit-list">
+{% for habit in shown_habits %}
+  {% set value = habit['value'] or 0 %}
+  {% set percent_value = [100, (value / habit['target'] * 100)|round|int]|min %}
+  {% set done = value >= habit['target'] %}
+  {% set partial = value > 0 and not done %}
+  {% set streak_info = habit_streaks[habit['id']] %}
+  <article class="habit-card">
+    <div class="habit-card-top"><div class="habit-title"><span class="habit-symbol">{% if habit['goalType'] == 'MINUTES' %}◷{% elif habit['goalType'] == 'HOURS' %}◴{% elif habit['goalType'] == 'GLASSES' %}◉{% elif habit['goalType'] == 'PAGES' %}▤{% elif habit['goalType'] == 'TIMES' %}↻{% else %}✦{% endif %}</span><div><h3>{{ habit['name'] }}</h3><span class="text-secondary">Objetivo diario: {{ '%g'|format(habit['target'])|numero_es }} {{ habit['custom_unit'] if habit['goalType'] == 'CUSTOM' else {'MINUTES':'minutos','HOURS':'horas','GLASSES':'vasos','PAGES':'páginas','TIMES':'veces'}.get(habit['goalType'], '') }}</span></div></div>
+      <span class="status-pill {{ 'status-done' if done else 'status-partial' if partial else 'status-pending' }}">{{ 'Completado' if done else 'Parcial' if partial else 'Pendiente' }}</span>
+    </div>
+    <div class="habit-progress-copy"><span>Progreso diario <strong>{{ '%g'|format(value)|numero_es }}</strong></span><strong>{{ percent_value }}%</strong></div>
+    <div class="progress habit-progress" role="progressbar" aria-label="Progreso de {{ habit['name'] }}" aria-valuenow="{{ percent_value }}" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar {{ 'bg-success' if done else '' }}" style="width: {{ percent_value }}%"></div></div>
+    <div class="habit-card-footer"><div class="habit-extra-copy"><span class="remaining-copy">Cantidad restante: {{ '%g'|format([0, habit['target'] - value]|max)|numero_es }} {{ habit['custom_unit'] if habit['goalType'] == 'CUSTOM' else {'MINUTES':'minutos','HOURS':'horas','GLASSES':'vasos','PAGES':'páginas','TIMES':'veces'}.get(habit['goalType'], '') }}</span><span class="streak-copy">🔥 Racha actual: {{ streak_info['current'] }} {{ 'día consecutivo' if streak_info['current'] == 1 else 'días consecutivos' }} · mejor racha: {{ streak_info['best'] }} {{ 'día' if streak_info['best'] == 1 else 'días' }} · {{ streak_info['completed_days'] }} días completados</span></div>
+      <div class="d-flex flex-wrap gap-2">
+        <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#progress-{{ habit['id'] }}">＋ Agregar progreso</button>
+        <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('habits.edit', habit_id=habit['id']) }}">Editar</a>
+        <form method="post" action="{{ url_for('habits.delete', habit_id=habit['id']) }}" data-confirm="¿Estás seguro de que deseas eliminar este hábito?"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}"><button class="btn btn-sm btn-outline-danger" type="submit">Eliminar</button></form>
+      </div>
+    </div>
+  </article>
+  <div class="modal fade" id="progress-{{ habit['id'] }}" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+    <div class="modal-header"><div><h2 class="modal-title fs-5">{{ habit['name'] }}</h2><p class="text-secondary small mb-0">Objetivo diario: {{ '%g'|format(habit['target'])|numero_es }} {{ habit['custom_unit'] if habit['goalType'] == 'CUSTOM' else {'MINUTES':'minutos','HOURS':'horas','GLASSES':'vasos','PAGES':'páginas','TIMES':'veces'}.get(habit['goalType'], '') }}</p></div><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button></div>
+    <div class="modal-body"><div class="progress-summary"><span>Progreso acumulado: <strong>{{ '%g'|format(value)|numero_es }}</strong></span><span>Cantidad restante: <strong>{{ '%g'|format([0, habit['target'] - value]|max)|numero_es }}</strong></span><span>Porcentaje de cumplimiento: <strong>{{ percent_value }}%</strong></span></div>
+      <form method="post" action="{{ url_for('habits.add_progress', habit_id=habit['id']) }}" class="progress-form"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}"><label class="form-label" for="add-value-{{ habit['id'] }}">Valor para agregar</label><div class="input-group"><input class="form-control" id="add-value-{{ habit['id'] }}" name="value" type="number" min="0" step="any" required><button class="btn btn-primary" type="submit">Agregar progreso</button></div></form>
+      <form method="post" action="{{ url_for('habits.correct_progress', habit_id=habit['id']) }}" class="progress-form"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}"><label class="form-label" for="correct-value-{{ habit['id'] }}">Actualizar progreso acumulado</label><div class="input-group"><input class="form-control" id="correct-value-{{ habit['id'] }}" name="value" type="number" min="0" step="any" value="{{ value }}" required><button class="btn btn-outline-secondary" type="submit">Guardar corrección</button></div></form>
+    </div>
+  </div></div></div>
+{% endfor %}
+</div>

@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}Calendario{% endblock %}
+{% block content %}
+<header class="page-heading calendar-heading">
+  <div><p class="eyebrow">SEGUIMIENTO HISTÓRICO</p><h1>Calendario</h1><p class="page-subtitle">Consulta y actualiza el progreso de tus hábitos por fecha.</p></div>
+  <a class="btn btn-outline-primary" href="{{ url_for('calendar.index', month=today.strftime('%Y-%m'), date=today.isoformat()) }}">Hoy</a>
+</header>
+
+<section class="metric-grid calendar-metrics" aria-label="Estadísticas del mes">
+  <article class="metric-card"><div class="metric-icon icon-blue">◷</div><p>Días con seguimiento</p><strong>{{ month_stats.tracked_days }}</strong><small>En {{ month_name }} de {{ month.year }}</small></article>
+  <article class="metric-card"><div class="metric-icon icon-green">✓</div><p>Hábitos completados</p><strong>{{ month_stats.completed_habits }}</strong><small>Registros que alcanzaron su objetivo</small></article>
+  <article class="metric-card"><div class="metric-icon icon-violet">%</div><p>Cumplimiento mensual</p><strong>{{ month_stats.percent }}%</strong><small>Objetivos completados por día activo</small></article>
+  <article class="metric-card"><div class="metric-icon icon-amber">✦</div><p>Mejor día del mes</p><strong class="calendar-best-day">{{ month_stats.best_day.date|fecha_es if month_stats.best_day else '—' }}</strong><small>{% if month_stats.best_day %}{{ month_stats.best_day.percent }}% de cumplimiento{% else %}Sin actividad registrada{% endif %}</small></article>
+  <article class="metric-card"><div class="metric-icon icon-amber">✦</div><p>Días con todos los objetivos</p><strong>{{ month_stats.full_days }}</strong><small>En {{ month_name }}</small></article>
+</section>
+
+<section class="calendar-card" aria-label="Calendario mensual">
+  <div class="calendar-toolbar">
+    <a class="calendar-month-button" href="{{ url_for('calendar.index', month=previous_month) }}" aria-label="Mes anterior">‹</a>
+    <h2>{{ month_name }} {{ month.year }}</h2>
+    <a class="calendar-month-button" href="{{ url_for('calendar.index', month=next_month) }}" aria-label="Mes siguiente">›</a>
+  </div>
+  <div class="calendar-grid calendar-weekdays">{% for weekday in weekdays %}<div>{{ weekday }}</div>{% endfor %}</div>
+  <div class="calendar-weeks">
+  {% for week in weeks %}<div class="calendar-grid calendar-week">
+      {% for cell in week %}
+        {% if not cell.in_month %}<div class="calendar-day outside-month" aria-hidden="true"></div>
+        {% elif cell.indicator == 'future' %}<div class="calendar-day future-day" aria-label="{{ cell.date|fecha_es }}, fecha futura"><span>{{ cell.date.day }}</span><small>Futuro</small></div>
+        {% else %}<a class="calendar-day indicator-{{ cell.indicator }} {{ 'is-today' if cell.is_today else '' }} {{ 'is-selected' if cell.selected else '' }}" href="{{ url_for('calendar.index', month=month.strftime('%Y-%m'), date=cell.date.isoformat()) }}" aria-label="{{ cell.date|fecha_es }}, {{ cell.completed }} hábitos completados de {{ cell.active_count }}">
+          <span>{{ cell.date.day }}</span>{% if cell.logs_count %}<small>{{ cell.completed }}/{{ cell.active_count }}</small><i aria-hidden="true"></i>{% endif %}
+        </a>{% endif %}
+      {% endfor %}
+    </div>{% endfor %}
+  </div>
+  <div class="calendar-legend" aria-label="Leyenda de cumplimiento">
+    <span><i class="legend-dot indicator-complete"></i>Todos completados</span>
+    <span><i class="legend-dot indicator-partial"></i>Algunos completados</span>
+    <span><i class="legend-dot indicator-empty"></i>Ninguno completado</span>
+    <span><i class="legend-dot indicator-none"></i>Sin registros</span>
+  </div>
+</section>
+
+{% if selected and detail %}
+<section class="calendar-detail" id="detalle-fecha">
+  <header class="section-heading"><div><p class="eyebrow">DETALLE DEL DÍA</p><h2>{{ selected|dia_es|capitalize }}, {{ selected|fecha_es }}</h2><p>{{ detail.total }} hábitos · {{ detail.completed }} completados · {{ detail.partial }} parciales · {{ detail.unfulfilled }} sin cumplir</p></div></header>
+  <div class="calendar-summary-row"><div><span>Porcentaje general</span><strong>{{ detail.percent }}%</strong></div><div><span>Objetivos alcanzados</span><strong>{{ detail.completed }} / {{ detail.total }}</strong></div></div>
+  {% if detail.habits %}<div class="calendar-habit-list">
+    {% for habit in detail.habits %}{% set unit = habit.custom_unit or {'MINUTES':'minutos','HOURS':'horas','GLASSES':'vasos','PAGES':'páginas','TIMES':'veces'}.get(habit.goalType, 'personalizado') %}<article class="calendar-habit-card">
+      <div class="calendar-habit-heading"><div><h3>{{ habit.name }}</h3><small>Objetivo: {{ '%g'|format(habit.target)|numero_es }} {{ unit }}</small></div><span class="status-pill {{ 'status-done' if habit.state == 'Completado' else 'status-partial' if habit.state == 'Parcial' else 'status-pending' }}">{{ habit.state }}</span></div>
+      <div class="calendar-habit-values"><span>Registrado <strong>{{ '%g'|format(habit.display_value)|numero_es }}</strong> {{ unit }}</span><span>Restante <strong>{{ '%g'|format(habit.remaining)|numero_es }}</strong> {{ unit }}</span><span>Cumplimiento <strong>{{ habit.percent }}%</strong></span></div>
+      <div class="progress habit-progress" role="progressbar" aria-label="Progreso de {{ habit.name }}" aria-valuenow="{{ habit.percent }}" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar {{ 'bg-success' if habit.state == 'Completado' else '' }}" style="width: {{ habit.percent }}%"></div></div>
+      <div class="calendar-progress-actions"><form method="post" action="{{ url_for('calendar.progress', habit_id=habit.id) }}"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}"><input type="hidden" name="date" value="{{ selected.isoformat() }}"><input type="hidden" name="action" value="agregar"><label class="visually-hidden" for="calendar-add-{{ habit.id }}">Agregar progreso a {{ habit.name }} en {{ unit }}</label><div class="input-group"><input class="form-control" id="calendar-add-{{ habit.id }}" name="value" type="number" min="0" step="any" placeholder="Cantidad para agregar ({{ unit }})" required><button class="btn btn-primary" type="submit">Agregar progreso</button></div></form>
+        <form method="post" action="{{ url_for('calendar.progress', habit_id=habit.id) }}"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}"><input type="hidden" name="date" value="{{ selected.isoformat() }}"><input type="hidden" name="action" value="corregir"><label class="visually-hidden" for="calendar-correct-{{ habit.id }}">Corregir progreso de {{ habit.name }}</label><div class="input-group"><input class="form-control" id="calendar-correct-{{ habit.id }}" name="value" type="number" min="0" step="any" value="{{ habit.display_value }}" required><button class="btn btn-outline-secondary" type="submit">Corregir acumulado</button></div></form>
+      </div>
+    </article>{% endfor %}
+  </div>{% else %}<div class="empty-card calendar-empty"><div class="empty-icon">◷</div><h3>No había hábitos activos en esta fecha</h3><p>Los hábitos se muestran a partir del día en que comenzaron a formar parte de tu rutina.</p></div>{% endif %}
+</section>
+{% else %}<div class="empty-card calendar-empty"><div class="empty-icon">◷</div><h3>Selecciona un día</h3><p>Elige una fecha del calendario para consultar o actualizar su seguimiento.</p></div>{% endif %}
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Estadísticas{% endblock %}
+{% block content %}
+<header class="page-heading"><p class="eyebrow">TU CONSTANCIA</p><h1>Estadísticas generales</h1><p class="page-subtitle">Datos reales de tus hábitos durante los últimos siete días.</p></header>
+<section class="metric-grid stats-metrics">
+  <article class="metric-card"><div class="metric-icon icon-blue">◉</div><p>Total de hábitos</p><strong>{{ total }}</strong><small>En tu rutina</small></article>
+  <article class="metric-card"><div class="metric-icon icon-green">✓</div><p>Hábitos completados</p><strong>{{ completed }}</strong><small>Objetivo cumplido hoy</small></article>
+  <article class="metric-card"><div class="metric-icon icon-violet">％</div><p>Porcentaje de cumplimiento</p><strong>{{ '%.0f'|format(weekly_average) }}%</strong><small>Cumplimiento semanal</small></article>
+  <article class="metric-card"><div class="metric-icon icon-amber">🔥</div><p>Mejor racha</p><strong>{{ best_streak }} <small>{{ 'día' if best_streak == 1 else 'días' }}</small></strong><small>Entre tus hábitos</small></article>
+</section>
+{% if best_day %}<div class="insight-card"><span class="insight-icon">✦</span><span>Tu mejor día fue <strong>{{ best_day['date']|dia_es|capitalize }}, {{ best_day['date']|fecha_es }}</strong>, con {{ best_day['completed'] }} {{ 'hábito completado' if best_day['completed'] == 1 else 'hábitos completados' }} y {{ '%.0f'|format(best_day['percent']) }}% de cumplimiento.</span></div>{% endif %}
+<section class="chart-card"><div class="section-heading"><div><h2>Cumplimiento semanal</h2><p>Progreso de los últimos siete días · hábitos completados por día.</p></div></div>
+  {% if weekly|selectattr('has_logs')|list %}<div class="chart-wrap"><canvas id="weeklyChart" data-weekly-series="{{ weekly_chart|tojson|forceescape }}" aria-label="Gráfica de cumplimiento de los últimos siete días" role="img"></canvas></div>
+  {% else %}<div class="chart-empty"><div class="empty-icon">▥</div><h3>Aún no hay registros</h3><p>Registra el progreso de tus hábitos para ver aquí la evolución semanal.</p><a class="btn btn-primary" href="{{ url_for('habits.index') }}">Ir a mis hábitos</a></div>{% endif %}
+</section>
+{% endblock %}
